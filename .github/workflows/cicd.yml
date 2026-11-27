@@ -1,0 +1,24 @@
+name: My first pipeline
+
+on: 
+    push: ["main"]
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: clone the code
+              uses: actions/checkout@v4
+            - name: Build image
+              run: 
+                 docker build -t  Malick100/cicd-portofolio .
+            - name: docker login
+              uses: docker/login-actions@v3
+              with:
+                username: Malick100
+                password: ${{ secrets.DOCKER_PASS }}
+            - name: push image
+              run: 
+                docker push Malick100/cicd-portofolio
+
+                 
