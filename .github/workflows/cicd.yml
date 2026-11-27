@@ -1,7 +1,8 @@
 name: My first pipeline
 
 on: 
-  branches: ["main"]
+    push:
+        branches: ["main"]
 
 jobs:
     build:
