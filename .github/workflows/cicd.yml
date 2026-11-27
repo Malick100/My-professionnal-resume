@@ -14,7 +14,7 @@ jobs:
               run: 
                  docker build -t  Malick100/cicd-portofolio .
             - name: docker login
-              uses: docker/login-actions@v3
+              uses: docker/login-action@v3
               with:
                 username: Malick100
                 password: ${{ secrets.DOCKER_PASS }}
