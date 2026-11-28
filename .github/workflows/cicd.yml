@@ -20,6 +20,6 @@ jobs:
                 password: ${{ secrets.DOCKER_PASS }}
             - name: push image 
               run: 
-                docker push malick100/cicd-portofolio
+                docker push malick427/cicd-portofolio
 
                  
