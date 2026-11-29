@@ -30,7 +30,7 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build \
+          docker build --pull \
             -t "$IMAGE_URI:${{ github.sha }}" \
             -t "$IMAGE_URI:latest" .
 
