@@ -73,4 +73,4 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE }}
 
       - name: Deploy to ECS
-        run: echo "Build and push succeeded. Ready for ECS deployment."
+        run: echo "Build and push succeeded..Ready for ECS deployment."
