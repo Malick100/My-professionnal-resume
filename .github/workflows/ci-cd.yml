@@ -21,12 +21,11 @@ jobs:
                 severity: HIGH,CRITICAL
                 exit-code: 0
             - name: Build docker images
-              run: docker build -t ${{ secrets.ECR_REPO }}/my-repo:latest .
-
+              run: docker build -t 172682435084.dkr.ecr.us-east-1.amazonaws.com/my-repo:latest .
             - name: scan image with Trivy
               uses: aquasecurity/trivy-action@v0.36.0
               with: 
-                image-ref: ${{ secrets.ECR_REPO }}/my-repo:latest
+                image-ref: 172682435084.dkr.ecr.us-east-1.amazonaws.com/my-repo:latest
                 format: table
                 exit-code: 0
                 ignore-unfixed: true
@@ -51,6 +50,6 @@ jobs:
               uses: aws-actions/configure-aws-credentials@v4
               with: 
                 aws-region: us-east-1
-                role-to-assume: ${{ secrets.AWS_ROLE }}
+                role-to-assume: arn:aws:iam::172682435084:role/github-action-role
             - name: Deploy to ecs
               run: echo "deploy to ecs"
