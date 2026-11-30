@@ -7,7 +7,6 @@ permissions:
   id-token: write
   contents: read
   
-
 jobs:
     build_scan:
         runs-on: ubuntu-latest
@@ -21,12 +20,12 @@ jobs:
                 severity: HIGH,CRITICAL
                 exit-code: 0
             - name: Build docker images
-              run: docker build -t ${{ secrets.ECR_REPO }}/my-professional-resume:latest .
+              run: docker build -t ${{ secrets.ECR_REPO }}/my-repo:latest .
 
             - name: scan image with Trivy
               uses: aquasecurity/trivy-action@v0.36.0
               with: 
-                image-ref: ${{ secrets.ECR_REPO }}/my-professional-resume:latest 
+                image-ref: ${{ secrets.ECR_REPO }}/my-repo:latest
                 format: table
                 exit-code: 0
                 ignore-unfixed: true
@@ -41,7 +40,7 @@ jobs:
               uses: aws-actions/amazon-ecr-login@v2
 
             - name: Push image to ECR
-              run: docker push 172682435084.dkr.ecr.us-east-1.amazonaws.com/my-professional-resume:latest
+              run: docker push 172682435084.dkr.ecr.us-east-1.amazonaws.com/my-repo:latest
 
     Deploy_to_ecs: 
         needs: build_scan
