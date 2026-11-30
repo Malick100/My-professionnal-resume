@@ -1,76 +1,56 @@
-
-name: Build, scan, push to ECR, and deploy to ECS
+name: Build and push to ECR
 
 on:
-  push:
-    branches:
-      - main
-
+    push:
+        branches: ['main']
 permissions:
   id-token: write
   contents: read
-
-env:
-  AWS_REGION: us-east-1
-  ECR_REGISTRY: 172682435084.dkr.ecr.us-east-1.amazonaws.com
-  ECR_REPOSITORY: my-repo
+  
 
 jobs:
+    build_scan:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout the code
+              uses: actions/checkout@v7
+            - name: Trivy scan
+              uses: aquasecurity/trivy-action@v0.36.0
+              with:
+                scan-type: 'fs'
+                severity: HIGH,CRITICAL
+                exit-code: 0
+            - name: Build docker images
+              run: docker build -t ${{ secrets.ECR_REPO }}/my-repo:latest .
 
-  build_scan:
-    runs-on: ubuntu-latest
+            - name: scan image with Trivy
+              uses: aquasecurity/trivy-action@v0.36.0
+              with: 
+                image-ref: ${{ secrets.ECR_REPO }}/my-repo:latest
+                format: table
+                exit-code: 0
+                ignore-unfixed: true
+                severity: CRITICAL,HIGH
+            - name: Configure AWS credentials
+              uses: aws-actions/configure-aws-credentials@v4 # More information on this action can be found below in the 'AWS Credentials' section
+              with:
+                aws-region: us-east-1
+                role-to-assume: ${{ secrets.AWS_ROLE }}
+            - name: Login to Amazon ECR
+              id: login-ecr
+              uses: aws-actions/amazon-ecr-login@v2
 
-    steps:
-      - name: Checkout the code
-        uses: actions/checkout@v7
+            - name: Push image to ECR
+              run: docker push 172682435084.dkr.ecr.us-east-1.amazonaws.com/my-repo:latest
 
-      - name: Trivy filesystem scan
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          severity: HIGH,CRITICAL
-          exit-code: 0
-
-      - name: Build Docker image
-        run: |
-          docker build \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }} \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:latest .
-
-      - name: Scan Docker image with Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
-          format: table
-          exit-code: 0
-          ignore-unfixed: true
-          severity: CRITICAL,HIGH
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-region: ${{ env.AWS_REGION }}
-          role-to-assume: ${{ secrets.AWS_ROLE }}
-
-      - name: Login to Amazon ECR
-        uses: aws-actions/amazon-ecr-login@v2
-
-      - name: Push image to ECR
-        run: |
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
-
-  Deploy_to_ecs:
-    needs: build_scan
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-region: ${{ env.AWS_REGION }}
-          role-to-assume: ${{ secrets.AWS_ROLE }}
-
-      - name: Deploy to ECS
-        run: echo "Build and push succeeded..Ready for ECS deployment."
+    Deploy_to_ecs: 
+        needs: build_scan
+        runs-on: ubuntu-latest
+        steps:
+            - name: configure AWS credentials
+              uses: aws-actions/configure-aws-credentials@v4
+              with: 
+                aws-region: us-east-1
+                role-to-assume: ${{ secrets.AWS_ROLE }}
+            - name: Deploy to ecs
+              run: echo "deploy to ecs"
