@@ -2,7 +2,7 @@ name: Build and push to ECR
 
 on:
     push:
-        branches: ['Main']
+        branches: ['main']
 
 jobs:
     build_scan:
