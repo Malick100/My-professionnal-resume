@@ -41,6 +41,16 @@ jobs:
               uses: aws-actions/amazon-ecr-login@v2
 
             - name: Push image to ECR
-              run: docker push 172682435084.dkr.ecr.us-east-1.amazonaws.com/my-repo:latest
+              run: docker push 172682435084.dkr.ecr.us-east-1.amazonaws.com/my-professional-resume:latest
 
-        
+    Deploy_to_ecs: 
+        needs: build_scan
+        runs-on: ubuntu-latest
+        steps:
+            - name: configure AWS credentials
+              uses: aws-actions/configure-aws-credentials@v4
+              with: 
+                aws-region: us-east-1
+                role-to-assume: ${{ secrets.AWS_ROLE }}
+            - name: Deploy to ecs
+              run: echo "deploy to ecs"
