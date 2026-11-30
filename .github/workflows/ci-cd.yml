@@ -21,12 +21,12 @@ jobs:
                 severity: HIGH,CRITICAL
                 exit-code: 0
             - name: Build docker images
-              run: docker build -t ${{ secrets.ECR_REPO }}/My-professional-resume:latest .
+              run: docker build -t ${{ secrets.ECR_REPO }}/my-professional-resume:latest .
 
             - name: scan image with Trivy
               uses: aquasecurity/trivy-action@v0.36.0
               with: 
-                image-ref: ${{ secrets.ECR_REPO }}/My-professional-resume:latest 
+                image-ref: ${{ secrets.ECR_REPO }}/my-professional-resume:latest 
                 format: table
                 exit-code: 0
                 ignore-unfixed: true
